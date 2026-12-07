@@ -128,7 +128,7 @@ export const action = async ({ request }: ActionFunctionArgs) => {
   });
 
   if (offerProductId && discountType !== "none" && discountValue > 0) {
-    const { code, ruleId } = await createFunnelDiscount(admin, funnel.id, offerProductId, discountType, discountValue);
+    const { code, ruleId } = await createFunnelDiscount(session, funnel.id, offerProductId, discountType, discountValue);
     if (code) await prisma.funnel.update({ where: { id: funnel.id }, data: { discountCode: code, discountRuleId: ruleId } });
   }
 

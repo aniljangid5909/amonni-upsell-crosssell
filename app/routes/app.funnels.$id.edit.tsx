@@ -96,13 +96,13 @@ export const action = async ({ request, params }: ActionFunctionArgs) => {
 
   // Delete old discount rule if discount settings changed
   if (existing?.discountRuleId) {
-    await deleteFunnelDiscount(admin, existing.discountRuleId);
+    await deleteFunnelDiscount(session, existing.discountRuleId);
   }
 
   let discountCode = "";
   let discountRuleId = "";
   if ((offerProductId || existing?.offerProductId) && discountType !== "none" && discountValue > 0) {
-    const result = await createFunnelDiscount(admin, id as string, offerProductId || existing?.offerProductId || "", discountType, discountValue);
+    const result = await createFunnelDiscount(session, id as string, offerProductId || existing?.offerProductId || "", discountType, discountValue);
     discountCode = result.code;
     discountRuleId = result.ruleId;
   }

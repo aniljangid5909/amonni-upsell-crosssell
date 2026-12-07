@@ -5,34 +5,38 @@ import {
   BillingInterval,
   shopifyApp,
 } from "@shopify/shopify-app-remix/server";
+import type { BillingConfig } from "@shopify/shopify-api";
 
-export const BILLING_PLANS = {
+// Line-item format required by @shopify/shopify-api 12+. The app creates
+// subscriptions itself (appSubscriptionCreate in app.billing / api.billing);
+// this config is only registered with shopifyApp().
+export const BILLING_PLANS: BillingConfig = {
   "Amoni Upsell Growth (Monthly)": {
-    amount: 19.99,
-    currencyCode: "USD",
-    interval: BillingInterval.Every30Days,
     trialDays: 7,
+    lineItems: [
+      { amount: 19.99, currencyCode: "USD", interval: BillingInterval.Every30Days },
+    ],
   },
   "Amoni Upsell Growth (Yearly)": {
-    amount: 191.88,
-    currencyCode: "USD",
-    interval: BillingInterval.Annual,
     trialDays: 7,
+    lineItems: [
+      { amount: 191.88, currencyCode: "USD", interval: BillingInterval.Annual },
+    ],
   },
   "Amoni Upsell Pro (Monthly)": {
-    amount: 49.99,
-    currencyCode: "USD",
-    interval: BillingInterval.Every30Days,
     trialDays: 7,
+    lineItems: [
+      { amount: 49.99, currencyCode: "USD", interval: BillingInterval.Every30Days },
+    ],
   },
   "Amoni Upsell Pro (Yearly)": {
-    amount: 479.88,
-    currencyCode: "USD",
-    interval: BillingInterval.Annual,
     trialDays: 7,
+    lineItems: [
+      { amount: 479.88, currencyCode: "USD", interval: BillingInterval.Annual },
+    ],
   },
-} as const;
-import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
+};
+import { MigratingPrismaSessionStorage } from "./session-storage.server";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -45,11 +49,16 @@ const shopify = shopifyApp({
   scopes: process.env.SCOPES?.split(","),
   appUrl: process.env.SHOPIFY_APP_URL || "",
   authPathPrefix: "/auth",
-  sessionStorage: new PrismaSessionStorage(prisma),
+  sessionStorage: new MigratingPrismaSessionStorage(
+    prisma,
+    process.env.SHOPIFY_API_KEY!,
+    process.env.SHOPIFY_API_SECRET || "",
+  ),
   distribution: AppDistribution.AppStore,
   billing: BILLING_PLANS,
   future: {
     unstable_newEmbeddedAuthStrategy: true,
+    expiringOfflineAccessTokens: true,
   },
 });
 
