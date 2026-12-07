@@ -22,3 +22,8 @@ api_version = "2026-07"
 
 [pos]
 embedded = false
+
+# Storefront network access for the theme extensions.
+[network_access]
+allowed_sources = ["https://amoni-upsell-cross-sell.vercel.app"]  # funnels/events API, logo
+allowed_navigation_hosts = ["amoni.io"]                           # "Powered by" link
