@@ -36,7 +36,7 @@ export const BILLING_PLANS: BillingConfig = {
     ],
   },
 };
-import { PrismaSessionStorage } from "@shopify/shopify-app-session-storage-prisma";
+import { MigratingPrismaSessionStorage } from "./session-storage.server";
 import { PrismaClient } from "@prisma/client";
 
 const prisma = new PrismaClient();
@@ -49,7 +49,11 @@ const shopify = shopifyApp({
   scopes: process.env.SCOPES?.split(","),
   appUrl: process.env.SHOPIFY_APP_URL || "",
   authPathPrefix: "/auth",
-  sessionStorage: new PrismaSessionStorage(prisma),
+  sessionStorage: new MigratingPrismaSessionStorage(
+    prisma,
+    process.env.SHOPIFY_API_KEY!,
+    process.env.SHOPIFY_API_SECRET || "",
+  ),
   distribution: AppDistribution.AppStore,
   billing: BILLING_PLANS,
   future: {
